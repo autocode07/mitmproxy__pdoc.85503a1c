@@ -306,9 +306,8 @@ def module_candidates(identifier: str, current_module: str) -> Iterable[str]:
 
 
 @pass_context
-def linkify(
-    context: Context, code: str, namespace: str = "", shorten: bool = True
-) -> Markup:
+def linkify(context: Context, code: str, namespace: str='', shorten: bool=True
+    ) ->Markup:
     """
     Link all identifiers in a block of text. Identifiers referencing unknown modules or modules that
     are not rendered at the moment will be ignored.
@@ -318,121 +317,8 @@ def linkify(
     For example, replace "current_module.Foo" with "Foo". This is useful for annotations
     (which are verbose), but undesired for docstrings (where we want to preserve intent).
     """
-
-    def linkify_repl(m: re.Match):
-        """
-        Resolve `text` to the most suitable documentation object.
-        """
-        text = m.group(0)
-        plain_text = text.replace(
-            '</span><span class="o">.</span><span class="n">', "."
-        )
-        identifier = plain_text.removesuffix("()")
-        mod: pdoc.doc.Module = context["module"]
-
-        # Check if this is a relative reference. These cannot be local and need to be resolved.
-        if identifier.startswith("."):
-            taken_from_mod = mod
-            if namespace and (ns := mod.get(namespace)):
-                # Imported from somewhere else, so the relative reference should be from the original module.
-                taken_from_mod = context["all_modules"].get(ns.taken_from[0], mod)
-            if taken_from_mod.is_package:
-                # If we are in __init__.py, we want `.foo` to refer to a child module.
-                parent_module = taken_from_mod.modulename
-            else:
-                # If we are in a leaf module, we want `.foo` to refer to the adjacent module.
-                parent_module = taken_from_mod.modulename.rpartition(".")[0]
-            while identifier.startswith(".."):
-                identifier = identifier[1:]
-                parent_module = parent_module.rpartition(".")[0]
-            identifier = parent_module + identifier
-        else:
-            # Is this a local reference within this module?
-            for qualname in qualname_candidates(identifier, namespace):
-                doc = mod.get(qualname)
-                if doc and context["is_public"](doc).strip():
-                    return f'<a href="#{qualname}">{plain_text}</a>'
-
-        # Is this a reference pointing straight at a module?
-        if identifier in context["all_modules"]:
-            return f'<a href="{relative_link(context["module"].modulename, identifier)}">{identifier}</a>'
-
-        try:
-            sources = list(possible_sources(context["all_modules"], identifier))
-        except ValueError:
-            # possible_sources did not find a parent module.
-            return text
-
-        # Try to find the actual target object so that we can then later verify
-        # that objects exposed at a parent module with the same name point to it.
-        target_object = None
-        for module_name, qualname in sources:
-            if doc := context["all_modules"].get(module_name, {}).get(qualname):
-                target_object = doc.obj
-                break
-
-        # Look at the different modules where our target object may be exposed.
-        for module_name in module_candidates(identifier, mod.modulename):
-            module: pdoc.doc.Module | None = context["all_modules"].get(module_name)
-            if not module:
-                continue
-
-            for _, qualname in sources:
-                doc = module.get(qualname)
-                # Check if they have an object with the same name,
-                # and verify that it's pointing to the right thing and is public.
-                if (
-                    doc
-                    and (target_object is doc.obj or target_object is None)
-                    and context["is_public"](doc).strip()
-                ):
-                    if shorten:
-                        if module == mod:
-                            url_text = qualname
-                        else:
-                            url_text = doc.fullname
-                        if plain_text.endswith("()"):
-                            url_text += "()"
-                    else:
-                        url_text = plain_text
-                    return f'<a href="{relative_link(context["module"].modulename, doc.modulename)}#{qualname}">{url_text}</a>'
-
-        # No matches found.
-        return text
-
-    return Markup(
-        re.sub(
-            r"""
-            # Part 1: foo.bar or foo.bar() (without backticks)
-            (?<![/=?#&\.])  # heuristic: not part of a URL
-            # First part of the identifier (e.g. "foo") - this is optional for relative references.
-            (?:
-                \b
-                (?!\d)[a-zA-Z0-9_]+
-                |
-                \.*  # We may also start with multiple dots.
-            )
-            # Rest of the identifier (e.g. ".bar" or "..bar")
-            (?:
-                # A single dot or a dot surrounded with pygments highlighting.
-                (?:\.|</span><span\ class="o">\.</span><span\ class="n">)
-                (?!\d)[a-zA-Z0-9_]+
-            )+
-            (?:\(\)|\b(?!\(\)))  # we either end on () or on a word boundary.
-            (?!</a>)  # not an existing link
-            (?![/#])  # heuristic: not part of a URL
-
-            | # Part 2: `foo` or `foo()`. `foo.bar` is already covered with part 1.
-            (?<=<code>)
-                 (?!\d)[a-zA-Z0-9_]+
-            (?:\(\))?
-            (?=</code>(?!</a>))
-            """,
-            linkify_repl,
-            code,
-            flags=re.VERBOSE,
-        )
-    )
+    """TODO: Implement this function"""
+    pass
 
 
 @pass_context

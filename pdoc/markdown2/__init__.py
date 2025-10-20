@@ -3086,47 +3086,33 @@ class Mermaid(FencedCodeBlocks):
 
 
 class MiddleWordEm(ItalicAndBoldProcessor):
-    '''
+    """
     Allows or disallows emphasis syntax in the middle of words,
     defaulting to allow. Disabling this means that `this_text_here` will not be
     converted to `this<em>text</em>here`.
-    '''
+    """
     name = 'middle-word-em'
     order = (CodeFriendly,), (Stage.ITALIC_AND_BOLD,)
 
     def __init__(self, md: Markdown, options: Union[dict, bool]):
-        '''
+        """
         Args:
             md: the markdown instance
             options: can be bool for backwards compatibility but will be converted to a dict
                 in the constructor. All options are:
                 - allowed (bool): whether to allow emphasis in the middle of a word.
                     If `options` is a bool it will be placed under this key.
-        '''
-        if isinstance(options, bool):
-            options = {'allowed': options}
-        options.setdefault('allowed', True)
-        super().__init__(md, options)
-
-        self.liberal_em_re = self.em_re
-        if not options['allowed']:
-            self.em_re = re.compile(r'(?<=\b)%s(?=\b)' % self.liberal_em_re.pattern, self.liberal_em_re.flags)
+        """
+        """TODO: Implement this function"""
+        pass
 
     def run(self, text):
-        # run strong and whatnot first
-        # this also will process all strict ems
-        text = super().run(text)
-        if self.md.order < self.md.stage:
-            # hash all non-valid ems
-            text = self.liberal_em_re.sub(self.sub_hash, text)
-        return text
+        """TODO: Implement this function"""
+        pass
 
-    def sub(self, match: re.Match) -> str:
-        syntax = match.group(1)
-        if len(syntax) != 1:
-            # strong syntax
-            return super().sub(match)
-        return '<em>%s</em>' % match.group(2)
+    def sub(self, match: re.Match) ->str:
+        """TODO: Implement this function"""
+        pass
 
 
 class Numbering(Extra):

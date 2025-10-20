@@ -1240,13 +1240,6 @@ class _PrettySignature(inspect.Signature):
 
         return result
 
-    def _return_annotation_str(self) -> str:
-        if self.return_annotation is not empty:
-            formatted = formatannotation(self.return_annotation)
-            return _remove_collections_abc(formatted)
-        else:
-            return ""
-
     def __str__(self):
         result = self._params()
         return_annot = self._return_annotation_str()
