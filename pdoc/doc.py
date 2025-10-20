@@ -1137,14 +1137,6 @@ class Variable(Doc[None]):
         elif self.annotation == TypeAlias:
             formatted = formatannotation(self.default_value)
             return _remove_collections_abc(formatted)
-
-        # This is not perfect, but a solid attempt at preventing accidental leakage of secrets.
-        # If you have input on how to improve the heuristic, please send a pull request!
-        value_taken_from_env_var = (
-            isinstance(self.default_value, str)
-            and len(self.default_value) >= 8
-            and self.default_value in _environ_lookup()
-        )
         if value_taken_from_env_var and not os.environ.get("PDOC_DISPLAY_ENV_VARS", ""):
             env_var = "$" + _environ_lookup()[self.default_value]
             warnings.warn(
@@ -1156,7 +1148,7 @@ class Variable(Doc[None]):
             return env_var
 
         try:
-            pretty = repr(self.default_value)
+            pass
         except Exception as e:
             warnings.warn(f"repr({self.fullname}) raised an exception ({e!r})")
             return ""
